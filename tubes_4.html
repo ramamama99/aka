@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pemeriksa Bilangan Prima — Iteratif & Rekursif (Dengan Waktu Eksekusi)</title>
+  <style>
+    :root{
+      --bg:#f3faf6;
+      --card:#ffffff;
+      --accent:#2e9b4d;
+      --muted:#6b7280;
+      --panel:#e8f6ef;
+      --shadow: 0 6px 18px rgba(20,20,30,0.06);
+      --radius:10px;
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(180deg, #e7fbf0 0%, var(--bg) 100%);
+      margin:0; padding:28px; color:#0b1723;
+      display:flex; align-items:flex-start; justify-content:center;
+      min-height:100vh;
+    }
+    .wrapper{width:920px; max-width:96%; display:grid; gap:20px; grid-template-columns:440px 1fr;}
+    .card{
+      background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px;
+    }
+    .title{font-size:20px; font-weight:700; margin:0 0 8px 0; color:var(--accent)}
+    .subtitle{margin:0 0 18px 0; color:var(--muted); font-size:13px}
+    label{display:block; font-size:13px; color:#223; margin-bottom:6px}
+    input[type="number"], select, input[type="text"]{
+      width:100%; padding:10px 12px; border:1px solid #e3e7ea; border-radius:8px; font-size:14px;
+    }
+    .row{display:flex; gap:12px; align-items:center; margin-bottom:12px}
+    .col{flex:1}
+    .algos{display:flex; gap:18px; align-items:center; margin-bottom:12px}
+    .radio{display:flex; gap:8px; align-items:center}
+    .btn{
+      background:var(--accent); color:white; border:none; padding:12px 18px; border-radius:8px; cursor:pointer;
+      font-weight:600; box-shadow:0 6px 10px rgba(46,155,77,0.18);
+    }
+    .btn:active{transform:translateY(1px)}
+    .btn.secondary{background:#f3f5f7; color:#233; box-shadow:none; border:1px solid #e6eaed}
+    .result-area{background:var(--panel); padding:16px; border-radius:8px; border:1px solid #e1eee2}
+    .result-row{display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed rgba(0,0,0,0.04)}
+    .result-row:last-child{border-bottom:none}
+    .label{color:var(--muted); font-size:13px}
+    .value{font-weight:700; color:#0b1723}
+    .factors{word-break:break-all; color:#0b1723; font-weight:600}
+    .small{font-size:12px; color:var(--muted)}
+    .footer{grid-column:1 / -1; text-align:center; color:var(--muted); font-size:12px}
+    .controls{display:flex; gap:8px; align-items:center}
+    .checkbox{display:flex; gap:6px; align-items:center; font-size:13px}
+    .trace{background:#ffffff; border:1px solid #eee; padding:12px; border-radius:8px; max-height:320px; overflow:auto; font-family:monospace; font-size:13px; white-space:pre-wrap}
+    @media (max-width:880px){
+      .wrapper{grid-template-columns:1fr; padding-bottom:40px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="card">
+      <div class="title">Pemeriksa Bilangan Prima</div>
+      <div class="subtitle">Pilih algoritma, masukkan bilangan, lalu tekan "Periksa". Hasil akan tampil beserta waktu eksekusi.</div>
+
+      <label for="inputN">Bilangan</label>
+      <input id="inputN" type="number" min="0" step="1" value="2000" />
+
+      <div style="height:12px"></div>
+
+      <label>Pilih Algoritma</label>
+      <div class="algos">
+        <label class="radio"><input type="radio" name="algo" value="iterative" checked/> Iteratif</label>
+        <label class="radio"><input type="radio" name="algo" value="recursive" /> Rekursif</label>
+      </div>
+
+      <div class="row">
+        <div style="flex:1" class="controls">
+          <button id="btnCheck" class="btn">Periksa</button>
+          <button id="btnFactor" class="btn secondary">Hanya Faktorisasi</button>
+        </div>
+        <div class="controls" style="align-items:center">
+          <label class="checkbox"><input id="avgCheck" type="checkbox" /> Rata-rata dari</label>
+          <input id="repeats" type="number" value="2" min="1" step="1" style="width:84px" />
+          <div class="small" style="margin-left:6px">pengulangan (untuk waktu)</div>
+        </div>
+      </div>
+
+      <div style="height:10px"></div>
+
+      <div class="small">Catatan: Versi iteratif memeriksa pembagi sampai √n. Versi rekursif menggunakan logika yang sama tetapi melalui pemanggilan rekursif (menghasilkan overhead dan penggunaan stack lebih besar).</div>
+      <div style="height:8px"></div>
+      <div class="small">Saran: Untuk bilangan sangat besar (>1e7) gunakan versi iteratif atau algoritma lain; rekursi dapat menyebabkan masalah kedalaman panggilan.</div>
+    </div>
+
+    <div class="card">
+      <div class="title" style="color:#0a4c8a">Hasil</div>
+      <div class="subtitle">Informasi hasil pemeriksaan dan faktorisasi (termasuk waktu eksekusi).</div>
+
+      <div class="result-area" id="resultCard" aria-live="polite">
+        <div class="result-row"><div class="label">Bilangan</div><div class="value" id="resNumber">—</div></div>
+        <div class="result-row"><div class="label">Algoritma</div><div class="value" id="resAlgo">—</div></div>
+        <div class="result-row"><div class="label">Prima?</div><div class="value" id="resPrime">—</div></div>
+        <div class="result-row"><div class="label">Faktor Prima</div><div class="value factors" id="resFactors">—</div></div>
+        <div class="result-row"><div class="label">Waktu Eksekusi</div><div class="value" id="resTime">—</div></div>
+      </div>
+
+      <div style="height:14px"></div>
+
+      <div class="title" style="font-size:15px; margin-bottom:6px">Jejak / Detail</div>
+      <div class="trace" id="traceArea">Belum ada jejak.</div>
+    </div>
+
+    <div class="footer">Dibuat untuk tugas besar — mengimplementasikan versi iteratif & rekursif dan menampilkan waktu eksekusi (rata-rata jika dipilih).</div>
+  </div>
+
+<script>
+  // -------------------------
+  // Implementasi algoritma
+  // -------------------------
+  function isPrimeIterative(n) {
+    if (n <= 1) return false;
+    if (n <= 3) return true;
+    if (n % 2 === 0) return (n === 2);
+    var r = Math.floor(Math.sqrt(n));
+    for (var i = 3; i <= r; i += 2) {
+      if (n % i === 0) return false;
+    }
+    return true;
+  }
+
+  function isPrimeRecursiveInner(n, i, sqrtN) {
+    if (i > sqrtN) return true;
+    if (n % i === 0) return false;
+    var next = (i === 2) ? 3 : i + 2;
+    return isPrimeRecursiveInner(n, next, sqrtN);
+  }
+  function isPrimeRecursive(n) {
+    if (n <= 1) return false;
+    if (n <= 3) return true;
+    return isPrimeRecursiveInner(n, 2, Math.floor(Math.sqrt(n)));
+  }
+
+  function primeFactorsIterative(n) {
+    var factors = [];
+    var num = n;
+    if (num <= 1) return factors;
+    while (num % 2 === 0) { factors.push(2); num = num / 2; }
+    var p = 3;
+    while (p * p <= num) {
+      while (num % p === 0) { factors.push(p); num = num / p; }
+      p += 2;
+    }
+    if (num > 1) factors.push(num);
+    return factors;
+  }
+
+  function primeFactorsRecursiveInner(n, d, acc) {
+    if (d * d > n) {
+      if (n > 1) acc.push(n);
+      return acc;
+    }
+    if (n % d === 0) {
+      acc.push(d);
+      return primeFactorsRecursiveInner(Math.floor(n / d), d, acc);
+    } else {
+      var next = (d === 2) ? 3 : d + 2;
+      return primeFactorsRecursiveInner(n, next, acc);
+    }
+  }
+  function primeFactorsRecursive(n) {
+    if (n <= 1) return [];
+    return primeFactorsRecursiveInner(n, 2, []);
+  }
+
+  // -------------------------
+  // Pembantu pengukuran waktu
+  // -------------------------
+  function perfCall(fn, arg) {
+    var t0 = performance.now();
+    var res = fn(arg);
+    var t1 = performance.now();
+    return { result: res, time: t1 - t0 };
+  }
+
+  function perfAverage(fn, arg, repeats) {
+    repeats = Math.max(1, Math.floor(repeats || 1));
+    var times = [];
+    var last = null;
+    for (var i = 0; i < repeats; i++) {
+      var r = perfCall(fn, arg);
+      times.push(r.time);
+      last = r.result;
+    }
+    var sum = times.reduce((a,b)=>a+b,0);
+    var avg = sum / times.length;
+    return { avg: avg, times: times, result: last };
+  }
+
+  // -------------------------
+  // Pengikatan UI
+  // -------------------------
+  var inputN = document.getElementById('inputN');
+  var btnCheck = document.getElementById('btnCheck');
+  var btnFactor = document.getElementById('btnFactor');
+  var resNumber = document.getElementById('resNumber');
+  var resAlgo = document.getElementById('resAlgo');
+  var resPrime = document.getElementById('resPrime');
+  var resFactors = document.getElementById('resFactors');
+  var resTime = document.getElementById('resTime');
+  var traceArea = document.getElementById('traceArea');
+  var avgCheck = document.getElementById('avgCheck');
+  var repeatsInput = document.getElementById('repeats');
+
+  function getSelectedAlgo(){
+    var radios = document.getElementsByName('algo');
+    for (var r of radios) if (r.checked) return r.value;
+    return 'iterative';
+  }
+
+  function clearResult(){
+    resNumber.textContent = '—';
+    resAlgo.textContent = '—';
+    resPrime.textContent = '—';
+    resFactors.textContent = '—';
+    resTime.textContent = '—';
+    traceArea.textContent = 'Belum ada jejak.';
+  }
+
+  // Formatter jejak yang lebih rapi dalam bahasa Indonesia
+  function formatTrace(obj) {
+    // obj: { algoLabel, number, isPrime, factors, primePerf, factorPerf }
+    var lines = [];
+    lines.push('Algoritma       : ' + obj.algoLabel);
+    lines.push('Bilangan        : ' + obj.number);
+    lines.push('Prima?          : ' + (obj.isPrime ? 'Ya' : 'Tidak'));
+    lines.push('');
+    if (obj.primePerf) {
+      lines.push('Pemeriksaan Prima:');
+      lines.push('  Waktu rata-rata : ' + obj.primePerf.avg.toFixed(6) + ' ms  (' + obj.primePerf.times.length + ' pengulangan)');
+      lines.push('  Waktu tiap run  : ' + obj.primePerf.times.map(t => t.toFixed(6)).join(', '));
+      lines.push('');
+    }
+    lines.push('Faktor Prima     : ' + (obj.factors && obj.factors.length ? obj.factors.join(' × ') : '(tidak ada)'));
+    lines.push('');
+    if (obj.factorPerf) {
+      lines.push('Faktorisasi:');
+      lines.push('  Waktu rata-rata : ' + obj.factorPerf.avg.toFixed(6) + ' ms  (' + obj.factorPerf.times.length + ' pengulangan)');
+      lines.push('  Waktu tiap run  : ' + obj.factorPerf.times.map(t => t.toFixed(6)).join(', '));
+      lines.push('');
+    }
+    lines.push('Catatan:');
+    lines.push('  - Versi iteratif memeriksa pembagi hingga √n.');
+    lines.push('  - Versi rekursif menggunakan logika yang sama tetapi dengan pemanggilan rekursif (memiliki overhead & penggunaan stack lebih tinggi).');
+    return lines.join('\n');
+  }
+
+  function setResult(number, algoLabel, isPrime, factors, primePerf, factorPerf, modePrimary) {
+    resNumber.textContent = number;
+    resAlgo.textContent = algoLabel;
+    resPrime.textContent = isPrime ? 'Ya' : 'Tidak';
+    resFactors.textContent = factors.length ? factors.join(' × ') : '(tidak ada)';
+
+    var primaryTime = 0;
+    if (modePrimary === 'prime' && primePerf) primaryTime = primePerf.avg;
+    else if (modePrimary === 'factor' && factorPerf) primaryTime = factorPerf.avg;
+    else if (primePerf) primaryTime = primePerf.avg;
+    else if (factorPerf) primaryTime = factorPerf.avg;
+    resTime.textContent = primaryTime.toFixed(6) + ' ms';
+
+    var traceObj = {
+      algoLabel: algoLabel,
+      number: number,
+      isPrime: isPrime,
+      factors: factors,
+      primePerf: primePerf ? { avg: primePerf.avg, times: primePerf.times } : null,
+      factorPerf: factorPerf ? { avg: factorPerf.avg, times: factorPerf.times } : null
+    };
+    traceArea.textContent = formatTrace(traceObj);
+  }
+
+  function runCheck(doFactorOnly) {
+    clearResult();
+    var raw = inputN.value;
+    if (raw === '') { alert('Masukkan bilangan!'); return; }
+    var n = Number(raw);
+    if (!Number.isFinite(n) || !Number.isInteger(n) || n < 0) { alert('Masukkan bilangan bulat >= 0'); return; }
+    var algo = getSelectedAlgo();
+    var repeats = avgCheck.checked ? Math.max(1, Math.floor(Number(repeatsInput.value) || 1)) : 1;
+    var algoLabel = algo === 'iterative' ? 'Iteratif' : 'Rekursif';
+
+    var primeFn = algo === 'iterative' ? isPrimeIterative : isPrimeRecursive;
+    var factorFn = algo === 'iterative' ? primeFactorsIterative : primeFactorsRecursive;
+
+    if (!doFactorOnly) {
+      var primePerf = perfAverage(primeFn, n, repeats);
+      var factorPerf = perfAverage(factorFn, n, repeats);
+      var isP = primePerf.result;
+      var factors = factorPerf.result;
+      setResult(n, algoLabel, isP, Array.isArray(factors) ? factors : [], primePerf, factorPerf, 'prime');
+    } else {
+      var factorPerfOnly = perfAverage(factorFn, n, repeats);
+      var factorsOnly = factorPerfOnly.result;
+      var isPrimeFromFactors = (n > 1 && factorsOnly.length === 1 && factorsOnly[0] === n);
+      setResult(n, algoLabel, isPrimeFromFactors, Array.isArray(factorsOnly) ? factorsOnly : [], null, factorPerfOnly, 'factor');
+    }
+  }
+
+  btnCheck.addEventListener('click', function(){ runCheck(false); });
+  btnFactor.addEventListener('click', function(){ runCheck(true); });
+
+  // Inisialisasi tampilan awal
+  clearResult();
+  (function initialSample(){
+    var n = Number(inputN.value || 97);
+    var primePerf = perfCall(isPrimeIterative, n);
+    var factors = primeFactorsIterative(n);
+    setResult(n, 'Iteratif', primePerf.result, factors, { avg: primePerf.time, times: [primePerf.time] }, { avg: 0, times: [] }, 'prime');
+  })();
+</script>
+</body>
+</html>

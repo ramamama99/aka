@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prime Number Checker</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background: linear-gradient(to bottom, #A8E6CF, #DCEDC1); /* Light green gradient background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 350px;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .algorithm {
+            margin: 10px 0;
+            text-align: left;
+        }
+        .algorithm label {
+            display: block;
+            margin: 5px 0;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Prime Number Checker</h2>
+        <input type="number" id="numberInput" placeholder="Enter a number" min="1">
+        <div class="algorithm">
+            <p>Select Algorithm:</p>
+            <label><input type="radio" name="algorithm" value="iterative" checked> Iterative</label>
+            <label><input type="radio" name="algorithm" value="recursive"> Recursive</label>
+        </div>
+        <button onclick="checkNumber()">Check</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function isPrimeIterative(n) {
+            if (n <= 1) return false;
+            if (n <= 3) return true;
+            if (n % 2 === 0 || n % 3 === 0) return false;
+            for (let i = 5; i * i <= n; i += 6) {
+                if (n % i === 0 || n % (i + 2) === 0) return false;
+            }
+            return true;
+        }
+
+        function isPrimeRecursive(n, i = 2) {
+            if (n <= 1) return false;
+            if (n <= 3) return true;
+            if (n % i === 0) return false;
+            if (i * i > n) return true;
+            return isPrimeRecursive(n, i + 1);
+        }
+
+        function primeFactors(n) {
+            let factors = [];
+            // Handle 2
+            while (n % 2 === 0) {
+                factors.push(2);
+                n /= 2;
+            }
+            // Handle odd factors
+            for (let i = 3; i * i <= n; i += 2) {
+                while (n % i === 0) {
+                    factors.push(i);
+                    n /= i;
+                }
+            }
+            // If n is a prime number greater than 2
+            if (n > 2) factors.push(n);
+            return factors;
+        }
+
+        function checkNumber() {
+            const input = document.getElementById('numberInput').value;
+            const algorithm = document.querySelector('input[name="algorithm"]:checked').value;
+            const resultDiv = document.getElementById('result');
+            const num = parseInt(input);
+
+            if (isNaN(num) || num < 1) {
+                resultDiv.innerHTML = '<p style="color: red;">Please enter a positive integer.</p>';
+                return;
+            }
+
+            const startTime = performance.now();
+            let isPrimeResult;
+            if (algorithm === 'iterative') {
+                isPrimeResult = isPrimeIterative(num);
+            } else {
+                isPrimeResult = isPrimeRecursive(num);
+            }
+            const endTime = performance.now();
+            const runningTime = (endTime - startTime).toFixed(4);
+
+            const factors = primeFactors(num);
+            const factorsStr = factors.length > 0 ? factors.join(', ') : 'None';
+
+            resultDiv.innerHTML = `
+                <p><strong>Number:</strong> ${num}</p>
+                <p><strong>Algorithm:</strong> ${algorithm.charAt(0).toUpperCase() + algorithm.slice(1)}</p>
+                <p><strong>Is Prime:</strong> ${isPrimeResult ? 'Yes' : 'No'}</p>
+                <p><strong>Prime Factors:</strong> ${factorsStr}</p>
+                <p><strong>Running Time:</strong> ${runningTime} ms</p>
+            `;
+        }
+    </script>
+</body>
+</html>
